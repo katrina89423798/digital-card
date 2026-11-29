@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fabricio - Special Card</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    height: 100vh;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    color: white;
+
+    /* NUEVO FONDO */
+    background:
+        linear-gradient(rgba(8,12,15,0.72), rgba(8,12,15,0.9)),
+        linear-gradient(
+            120deg,
+            #18231f 0%,
+            #11191a 45%,
+            #0b1113 100%
+        );
+
+    position: relative;
+}
+
+/* FONDO: líneas de pista */
+body::before {
+    content: "";
+    position: absolute;
+
+    width: 900px;
+    height: 420px;
+
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 50%;
+
+    left: -180px;
+    top: 50%;
+
+    transform: rotate(-14deg);
+
+    box-shadow:
+        0 0 0 35px rgba(255,255,255,0.025),
+        0 0 0 70px rgba(255,255,255,0.015);
+}
+
+/* FONDO: líneas de cancha */
+body::after {
+    content: "";
+    position: absolute;
+
+    width: 520px;
+    height: 520px;
+
+    border: 2px solid rgba(255,255,255,0.045);
+    border-radius: 50%;
+
+    right: -180px;
+    top: -120px;
+}
+
+/* líneas pequeñas */
+.scene::before {
+    content: "";
+    position: absolute;
+
+    width: 100%;
+    height: 100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent 49.8%,
+            rgba(255,255,255,0.025) 50%,
+            transparent 50.2%
+        );
+
+    pointer-events: none;
+}
+
+/* ESCENA */
+.scene {
+    width: 100%;
+    height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    perspective: 1200px;
+
+    position: relative;
+    z-index: 2;
+}
+
+/* TARJETA */
+.card-wrapper {
+    width: 310px;
+    height: 450px;
+
+    cursor: pointer;
+
+    animation: float 3s ease-in-out infinite;
+
+    transition:
+        transform 0.5s ease;
+}
+
+.card-wrapper:hover {
+    transform:
+        scale(1.04)
+        rotateY(4deg);
+}
+
+.card {
+    width: 100%;
+    height: 100%;
+
+    position: relative;
+
+    border-radius: 22px;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            145deg,
+            #202830,
+            #0d1115
+        );
+
+    border: 2px solid rgba(255,255,255,0.25);
+
+    box-shadow:
+        0 30px 80px rgba(0,0,0,0.7),
+        inset 0 0 40px rgba(255,255,255,0.04);
+}
+
+/* brillo */
+.card::after {
+    content: "";
+
+    position: absolute;
+
+    width: 80%;
+    height: 180%;
+
+    top: -40%;
+    left: -80%;
+
+    background:
+        linear-gradient(
+            110deg,
+            transparent,
+            rgba(255,255,255,0.15),
+            transparent
+        );
+
+    transform: rotate(20deg);
+
+    animation: shine 4s infinite;
+}
+
+/* PARTE SUPERIOR */
+.top {
+    position: absolute;
+
+    top: 25px;
+    left: 25px;
+    right: 25px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    z-index: 2;
+}
+
+.edition {
+    font-size: 11px;
+
+    letter-spacing: 3px;
+
+    opacity: 0.6;
+}
+
+.number {
+    font-size: 12px;
+
+    opacity: 0.5;
+}
+
+/* CONTENIDO */
+.main {
+    position: absolute;
+
+    top: 95px;
+    left: 25px;
+    right: 25px;
+
+    text-align: center;
+
+    z-index: 2;
+}
+
+.symbols {
+    font-size: 55px;
+
+    margin-bottom: 30px;
+
+    filter:
+        drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+}
+
+.name {
+    font-size: 42px;
+
+    font-weight: 800;
+
+    letter-spacing: 5px;
+}
+
+.subtitle {
+    margin-top: 10px;
+
+    font-size: 12px;
+
+    letter-spacing: 4px;
+
+    opacity: 0.55;
+}
+
+/* TEXTO INFERIOR */
+.bottom {
+    position: absolute;
+
+    bottom: 28px;
+
+    left: 25px;
+    right: 25px;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    font-size: 10px;
+
+    letter-spacing: 2px;
+
+    opacity: 0.5;
+
+    z-index: 2;
+}
+
+/* CLICK */
+.click {
+    position: absolute;
+
+    bottom: 80px;
+
+    width: 100%;
+
+    text-align: center;
+
+    font-size: 10px;
+
+    letter-spacing: 3px;
+
+    opacity: 0.65;
+
+    z-index: 2;
+
+    animation: pulse 1.8s infinite;
+}
+
+/* MODAL */
+.modal {
+    position: fixed;
+
+    inset: 0;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    background:
+        rgba(0,0,0,0.68);
+
+    backdrop-filter: blur(10px);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition:
+        opacity 0.4s ease;
+
+    z-index: 10;
+}
+
+.modal.active {
+    opacity: 1;
+
+    pointer-events: auto;
+}
+
+/* CARTA */
+.message-card {
+    width: min(90%, 520px);
+
+    min-height: 300px;
+
+    background: #f5f2ea;
+
+    color: #17191c;
+
+    border-radius: 18px;
+
+    padding: 65px 45px 50px;
+
+    position: relative;
+
+    box-shadow:
+        0 30px 100px rgba(0,0,0,0.6);
+
+    transform:
+        scale(0.8)
+        translateY(30px);
+
+    transition:
+        transform 0.5s cubic-bezier(.2,.8,.2,1);
+}
+
+.modal.active .message-card {
+    transform:
+        scale(1)
+        translateY(0);
+}
+
+/* X */
+.close {
+    position: absolute;
+
+    top: 18px;
+    right: 20px;
+
+    width: 32px;
+    height: 32px;
+
+    border: none;
+
+    background: transparent;
+
+    font-size: 25px;
+
+    cursor: pointer;
+
+    color: #777;
+}
+
+.close:hover {
+    color: #111;
+}
+
+/* TEXTO */
+.message-card .mini {
+    font-size: 10px;
+
+    letter-spacing: 3px;
+
+    color: #777;
+
+    margin-bottom: 35px;
+}
+
+.message-card h1 {
+    font-size: 30px;
+
+    margin-bottom: 22px;
+}
+
+.message-card p {
+    font-size: 17px;
+
+    line-height: 1.7;
+
+    color: #555;
+}
+
+/* ANIMACIONES */
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotate(-1deg);
+    }
+
+    50% {
+        transform: translateY(-12px) rotate(1deg);
+    }
+}
+
+@keyframes shine {
+    0% {
+        left: -100%;
+    }
+
+    45%, 100% {
+        left: 130%;
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 0.35;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene">
+
+    <!-- TARJETA -->
+    <div class="card-wrapper" onclick="openCard()">
+
+        <div class="card">
+
+            <div class="top">
+                <span class="edition">
+                    SPECIAL CARD
+                </span>
+
+                <span class="number">
+                    01 / 01
+                </span>
+            </div>
+
+
+            <div class="main">
+
+                <div class="symbols">
+                    🏎️ ⚽
+                </div>
+
+                <div class="name">
+                    FABRICIO
+                </div>
+
+                <div class="subtitle">
+                    RACING · FOOTBALL
+                </div>
+
+            </div>
+
+
+            <div class="click">
+                CLICK TO OPEN
+            </div>
+
+
+            <div class="bottom">
+
+                <span>
+                    2026
+                </span>
+
+                <span>
+                    COLLECTOR EDITION
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- MENSAJE -->
+<div class="modal" id="modal">
+
+    <div class="message-card">
+
+        <button
+            class="close"
+            onclick="closeCard()">
+            ×
+        </button>
+
+        <div class="mini">
+            SPECIAL MESSAGE
+        </div>
+
+        <h1>
+            ¡Hola, Fabricio!
+        </h1>
+
+        <p>
+            Espero que estés teniendo un buen semestre.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function openCard() {
+    document
+        .getElementById("modal")
+        .classList.add("active");
+}
+
+function closeCard() {
+    document
+        .getElementById("modal")
+        .classList.remove("active");
+}
+
+
+/* Cerrar haciendo click fuera */
+document
+    .getElementById("modal")
+    .addEventListener("click", function(e) {
+
+        if (e.target === this) {
+            closeCard();
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
